@@ -1,0 +1,18 @@
+/* App-specific styles */
+body {
+  background-color: #f3f4f6;
+}
+
+a {
+  color: #2563eb;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

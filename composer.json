@@ -1,0 +1,20 @@
+{
+    "name": "myorg/file-management-system",
+    "description": "A simple CRUD API for managing files",
+    "type": "project",
+    "license": "MIT",
+    "minimum-stability": "stable",
+    "require": {
+        "vlucas/phpdotenv": "^5.5"
+    },
+    "scripts": {
+        "check": "php -l public/index.php && php -l src/Config.php && php -l src/Database.php && php -l src/Auth.php && php -l src/Http/Response.php && php -l src/Controllers/AuthController.php && php -l src/Controllers/FileController.php && php -l src/Models/File.php",
+        "db:test": "php scripts/db_test.php",
+        "seed:admin": "php scripts/seed_admin.php"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    }
+}
