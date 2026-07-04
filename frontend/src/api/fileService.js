@@ -1,7 +1,9 @@
 import axios from 'axios'
 
+const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || '/'
+
 const api = axios.create({
-  baseURL: '/files',
+  baseURL: apiBaseUrl,
   headers: {
     'Content-Type': 'application/json'
   }
@@ -19,21 +21,21 @@ api.interceptors.request.use((config) => {
 export const uploadFile = (file) => {
   const formData = new FormData()
   formData.append('file', file)
-  return api.post('', formData, {
+  return api.post('files', formData, {
     headers: { 'Content-Type': 'multipart/form-data' }
   })
 }
 
 export const listFiles = (limit = 100, offset = 0) => {
-  return api.get(`?limit=${limit}&offset=${offset}`)
+  return api.get(`files?limit=${limit}&offset=${offset}`)
 }
 
 export const downloadFile = (fileId) => {
-  return api.get(`/${fileId}`, { responseType: 'blob' })
+  return api.get(`files/${fileId}`, { responseType: 'blob' })
 }
 
 export const deleteFile = (fileId) => {
-  return api.delete(`/${fileId}`)
+  return api.delete(`files/${fileId}`)
 }
 
 export default api
