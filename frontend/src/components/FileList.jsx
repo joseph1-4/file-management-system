@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { FiDownload, FiRefreshCw, FiTrash2 } from 'react-icons/fi'
+import { FiDownload, FiRefreshCw, FiTrash2, FiFileText, FiImage, FiArchive } from 'react-icons/fi'
 import { listFiles, downloadFile, deleteFile } from '../api/fileService'
 
 export default function FileList({ refreshTrigger }) {
@@ -47,6 +47,13 @@ export default function FileList({ refreshTrigger }) {
     return `${(bytes / Math.pow(1024, index)).toFixed(index === 0 ? 0 : 1)} ${units[index]}`
   }
 
+  const getFileIcon = (mimeType = '') => {
+    if (mimeType.startsWith('image/')) return <FiImage className="text-cyan-400" size={18} />
+    if (mimeType.includes('pdf')) return <FiFileText className="text-rose-400" size={18} />
+    if (mimeType.includes('zip') || mimeType.includes('archive')) return <FiArchive className="text-amber-400" size={18} />
+    return <FiFileText className="text-slate-400" size={18} />
+  }
+
   const handleDelete = async (fileId) => {
     if (!window.confirm('Are you sure you want to delete this file?')) return
     try {
@@ -57,13 +64,13 @@ export default function FileList({ refreshTrigger }) {
     }
   }
 
-  if (loading) return <div className="text-center text-gray-600">Loading files...</div>
-  if (error) return <div className="text-center text-red-600">{error}</div>
+  if (loading) return <div className="text-center text-slate-400 py-6">Loading files...</div>
+  if (error) return <div className="text-center text-rose-400 py-6">{error}</div>
   if (files.length === 0) {
     return (
-      <div className="text-center text-gray-600">
-        <p>No files uploaded yet</p>
-        <button onClick={fetchFiles} className="mt-3 text-blue-600 hover:text-blue-800 inline-flex items-center gap-2">
+      <div className="text-center text-slate-400 py-8">
+        <p className="mb-3">No files uploaded yet</p>
+        <button onClick={fetchFiles} className="text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-2">
           <FiRefreshCw size={16} />
           Refresh
         </button>
@@ -74,52 +81,55 @@ export default function FileList({ refreshTrigger }) {
   return (
     <div>
       <div className="flex items-center justify-between mb-3">
-        <p className="text-sm text-gray-500">{files.length} file{files.length === 1 ? '' : 's'}</p>
-        <button onClick={fetchFiles} className="text-blue-600 hover:text-blue-800 inline-flex items-center gap-2 text-sm">
+        <p className="text-sm text-slate-400">{files.length} file{files.length === 1 ? '' : 's'}</p>
+        <button onClick={fetchFiles} className="text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-2 text-sm">
           <FiRefreshCw size={16} />
           Refresh
         </button>
       </div>
       <div className="overflow-x-auto">
-      <table className="w-full text-sm text-left text-gray-600">
-        <thead className="bg-gray-100 border-b">
-          <tr>
-            <th className="px-4 py-2">Filename</th>
-            <th className="px-4 py-2">Size</th>
-            <th className="px-4 py-2">Type</th>
-            <th className="px-4 py-2">Uploaded</th>
-            <th className="px-4 py-2">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {files.map(file => (
-            <tr key={file.id} className="border-b hover:bg-gray-50">
-              <td className="px-4 py-2 font-medium">{file.original_name || file.filename}</td>
-              <td className="px-4 py-2">{formatBytes(Number(file.file_size))}</td>
-              <td className="px-4 py-2 text-xs text-gray-500">{file.mime_type}</td>
-              <td className="px-4 py-2 text-xs">
-                {new Date(file.created_at).toLocaleString()}
-              </td>
-              <td className="px-4 py-2 flex gap-2">
-                <button
-                  onClick={() => handleDownload(file)}
-                  className="text-blue-600 hover:text-blue-800 p-1"
-                  title="Download"
-                >
-                  <FiDownload size={18} />
-                </button>
-                <button
-                  onClick={() => handleDelete(file.id)}
-                  className="text-red-600 hover:text-red-800 p-1"
-                  title="Delete"
-                >
-                  <FiTrash2 size={18} />
-                </button>
-              </td>
+        <table className="w-full text-sm text-left text-slate-300">
+          <thead className="bg-slate-800/80 text-slate-400">
+            <tr>
+              <th className="px-3 py-2">File</th>
+              <th className="px-3 py-2">Size</th>
+              <th className="px-3 py-2">Type</th>
+              <th className="px-3 py-2">Uploaded</th>
+              <th className="px-3 py-2">Actions</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {files.map(file => (
+              <tr key={file.id} className="border-b border-white/10 hover:bg-slate-800/50">
+                <td className="px-3 py-3 font-medium text-white">
+                  <div className="flex items-center gap-2">
+                    {getFileIcon(file.mime_type)}
+                    <span>{file.original_name || file.filename}</span>
+                  </div>
+                </td>
+                <td className="px-3 py-3">{formatBytes(Number(file.file_size))}</td>
+                <td className="px-3 py-3 text-xs text-slate-400">{file.mime_type}</td>
+                <td className="px-3 py-3 text-xs text-slate-400">{new Date(file.created_at).toLocaleString()}</td>
+                <td className="px-3 py-3 flex gap-2">
+                  <button
+                    onClick={() => handleDownload(file)}
+                    className="rounded-lg border border-cyan-500/40 bg-cyan-500/10 p-2 text-cyan-300 hover:bg-cyan-500/20"
+                    title="Download"
+                  >
+                    <FiDownload size={16} />
+                  </button>
+                  <button
+                    onClick={() => handleDelete(file.id)}
+                    className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-2 text-rose-300 hover:bg-rose-500/20"
+                    title="Delete"
+                  >
+                    <FiTrash2 size={16} />
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   )
